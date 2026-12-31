@@ -351,18 +351,8 @@ const SheetsAPI = (function() {
     // Look up resident info by apartment number
     const residentInfo = data.residents[aptNumber] || {};
 
-    // Debt is counted from the next month (e.g., Jan unpaid counts as debt starting Feb).
-    // Months a past resident is responsible for (MoveOuts sheet) are theirs, not this resident's.
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const lastYear = currentYear - 1;
-    const moveOuts = data.moveOuts || [];
-    const previousRanges = aptNumber ? Debt.previousRanges(moveOuts, aptNumber) : [];
-    const isOwn = (year, month) => !Debt.isPrevious(previousRanges, year, month);
-
-    const owed = Debt.total(Debt.owedMonths(residentPayments[currentYear], currentYear, now.getMonth(), isOwn));
-    const lastYearOwed = Debt.total(Debt.owedMonths(residentPayments[lastYear], lastYear, 12, isOwn));
-    const previousResidents = aptNumber ? Debt.previousResidents(moveOuts, aptNumber, residentPayments, now) : [];
+    // Months a past resident is responsible for (MoveOuts sheet) are theirs, not this resident's
+    const debt = Debt.summarize(data.moveOuts || [], aptNumber, residentPayments, new Date());
 
     // Project dues: every open project, plus any project this apartment still owes
     const aptNumbers = data.building.flatMap(floor => floor.apartments);
@@ -386,10 +376,10 @@ const SheetsAPI = (function() {
       firstName: residentInfo.firstName || '',
       payments: residentPayments, // { year: [12 months] }
       years,
-      owed,
-      lastYearOwed,
-      previousRanges, // Months past residents are responsible for (Debt.previousRanges)
-      previousResidents,
+      owed: debt.owed, // All unpaid months, every year
+      owedByYear: debt.years, // [{ year, owed, months }] newest first
+      previousRanges: debt.previousRanges, // Months past residents are responsible for
+      previousResidents: debt.previousResidents,
       projects,
       propertyOwner: residentInfo.propertyOwner || '',
       phone: residentInfo.phone || ''

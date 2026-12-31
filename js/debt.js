@@ -97,8 +97,8 @@ const Debt = (function() {
   }
 
   /**
-   * Sum what a list of owed months adds up to
-   * @param {Array} months - From owedMonths
+   * Sum what a list of owed months (or years) adds up to
+   * @param {Array} months - From owedMonths or owedByYear
    * @returns {number} Total in ₪
    */
   function total(months) {
@@ -106,28 +106,75 @@ const Debt = (function() {
   }
 
   /**
+   * Unpaid months grouped by year, newest year first
+   * Every past year that has rows in the sheet counts, so old debt stays until it's paid.
+   * This year counts up to last month (January is debt from February). Years prepared
+   * ahead of time (rows for next year) are ignored.
+   * @param {Object} payments - The apartment's payments { year: [12 months] }
+   * @param {Date} now - Today
+   * @param {Function} [keep] - (year, month) => boolean, which months to count
+   * @returns {Array} [{ year, owed, months }] only years with debt
+   */
+  function owedByYear(payments, now, keep) {
+    const currentYear = now.getFullYear();
+    const pastYears = Object.keys(payments).map(Number).filter(year => year < currentYear);
+
+    return [currentYear, ...pastYears.sort((a, b) => b - a)]
+      .map(year => {
+        const months = owedMonths(payments[year], year, year === currentYear ? now.getMonth() : 12, keep);
+        return { year, owed: total(months), months };
+      })
+      .filter(entry => entry.owed > 0);
+  }
+
+  /**
    * Past residents of an apartment who still owe monthly payments
-   * Looks at last year and this year (up to last month), like the regular debt.
    * @param {Array} moveOuts - From parseMoveOuts
    * @param {number|string} apartment - Apartment number
    * @param {Object} payments - The apartment's payments { year: [12 months] }
    * @param {Date} now - Today
-   * @returns {Array} [{ name, months, owed }] most recent first
+   * @returns {Array} [{ name, months, owed }] most recent first, months oldest first
    */
   function previousResidents(moveOuts, apartment, payments, now) {
-    const currentYear = now.getFullYear();
-
     return previousRanges(moveOuts, apartment)
       .map(range => {
-        const inRange = (year, month) => isPrevious([range], year, month);
-        const months = [
-          ...owedMonths(payments[currentYear - 1], currentYear - 1, 12, inRange),
-          ...owedMonths(payments[currentYear], currentYear, now.getMonth(), inRange)
-        ];
+        const years = owedByYear(payments, now, (year, month) => isPrevious([range], year, month));
+        const months = years.reverse().flatMap(entry => entry.months);
         return { name: range.name, months, owed: total(months) };
       })
       .filter(resident => resident.owed > 0)
       .reverse();
+  }
+
+  /**
+   * Everything owed for an apartment, split between who lives there now and who left
+   * @param {Array} moveOuts - From parseMoveOuts
+   * @param {number|string} apartment - Apartment number
+   * @param {Object} payments - The apartment's payments { year: [12 months] }
+   * @param {Date} now - Today
+   * @returns {Object} { owed, years, previousRanges, previousResidents }
+   */
+  function summarize(moveOuts, apartment, payments, now) {
+    const ranges = previousRanges(moveOuts, apartment);
+    const years = owedByYear(payments, now, (year, month) => !isPrevious(ranges, year, month));
+    return {
+      owed: total(years),
+      years,
+      previousRanges: ranges,
+      previousResidents: previousResidents(moveOuts, apartment, payments, now)
+    };
+  }
+
+  /**
+   * Does a month have a payment recorded? (0 means the yearly discount, so it counts)
+   * @param {Object} payments - The apartment's payments { year: [12 months] }
+   * @param {number} year - Year
+   * @param {number} month - Month 0-11
+   * @returns {boolean} True if something is recorded
+   */
+  function isRecorded(payments, year, month) {
+    const payment = ((payments || {})[year] || [])[month];
+    return Boolean(payment) && payment.amount !== null && !Number.isNaN(payment.amount);
   }
 
   return {
@@ -139,7 +186,10 @@ const Debt = (function() {
     isPrevious,
     owedMonths,
     total,
-    previousResidents
+    owedByYear,
+    previousResidents,
+    summarize,
+    isRecorded
   };
 })();
 

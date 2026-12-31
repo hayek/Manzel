@@ -179,7 +179,7 @@ test('owes_from leaves earlier unpaid months with the current resident', async t
 
   const resident = await SheetsAPI.getResidentData('אמיר');
 
-  assert.equal(resident.lastYearOwed, 50); // Nov 2025 is the new resident's
-  assert.equal(resident.owed, 0);
+  assert.equal(resident.owed, 50); // Nov 2025 is the new resident's
+  assert.deepEqual(resident.owedByYear.map(entry => [entry.year, entry.owed]), [[2025, 50]]);
   assert.equal(resident.previousResidents[0].owed, 200); // Jul-Oct 2026
 });

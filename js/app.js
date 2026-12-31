@@ -17,10 +17,13 @@ const App = (function() {
       appData = await SheetsAPI.fetchAllData();
 
       // Render all sections
+      const apartments = getApartments(appData);
+      renderBuilding(appData.building, apartments);
       renderTotal(appData.total);
-      renderMonthProgress(appData.building, appData.payments);
+      renderMonthProgress(apartments);
       renderProjects(appData.projects, appData.projectPayments, appData.projectExpenses, appData.building);
-      renderBuilding(appData.building, appData.payments, appData.residents);
+      renderApartmentList(apartments);
+      renderPastProjects(appData.projects);
       renderExpenses(appData.expenses);
 
     } catch (error) {
@@ -53,61 +56,90 @@ const App = (function() {
   }
 
   /**
-   * Render how many apartments paid for the current month
-   * @param {Array} floors - Building floors data
-   * @param {Object} paymentsData - Payments data
+   * Collect what the dashboard shows about each apartment, by apartment number
+   * @param {Object} data - All sheet data
+   * @returns {Array} [{ number, floor, key, name, owner, payments, debt, paidThisMonth }]
    */
-  function renderMonthProgress(floors, paymentsData) {
+  function getApartments(data) {
     const now = new Date();
-    const apts = getAptNumbers(floors);
-    if (apts.length === 0) return;
+    return data.building
+      .flatMap(floor => floor.apartments.map(number => {
+        // Payment columns are in apartment order (apartment 1 = first column)
+        const key = data.payments.residents[number - 1] || '';
+        const info = data.residents[String(number)] || {};
+        const payments = data.payments.payments[key] || {};
+        return {
+          number,
+          floor: floor.number,
+          key,
+          // Family name + first name, same order as the resident page
+          name: [info.familyName, info.firstName].filter(Boolean).join(' ') || key || `${I18n.t('apartment')} ${number}`,
+          owner: info.propertyOwner || '',
+          payments,
+          debt: Debt.summarize(data.moveOuts || [], number, payments, now),
+          paidThisMonth: Debt.isRecorded(payments, now.getFullYear(), now.getMonth())
+        };
+      }))
+      .sort((a, b) => a.number - b.number);
+  }
 
-    // 0 means discount (paid yearly), so it counts as paid
-    const count = apts.filter(apt => {
-      const name = paymentsData.residents[apt - 1];
-      const payment = ((paymentsData.payments[name] || {})[now.getFullYear()] || [])[now.getMonth()];
-      return payment && payment.amount !== null && !Number.isNaN(payment.amount);
-    }).length;
+  /**
+   * Render how many apartments paid for the current month
+   * @param {Array} apartments - From getApartments()
+   */
+  function renderMonthProgress(apartments) {
+    if (apartments.length === 0) return;
+    const count = apartments.filter(apt => apt.paidThisMonth).length;
 
     document.getElementById('monthProgressLabel').textContent = I18n.t('paidThisMonth')
       .replace('{count}', count)
-      .replace('{total}', apts.length);
-    document.getElementById('monthProgressFill').style.width = `${(count / apts.length) * 100}%`;
+      .replace('{total}', apartments.length);
+    document.getElementById('monthProgressFill').style.width = `${(count / apartments.length) * 100}%`;
     document.getElementById('monthProgress').classList.remove('hidden');
   }
 
   /**
-   * Render the projects section
+   * Render the open projects
    * @param {Array} projects - Projects from the Projects sheet
    * @param {Array} payments - Payments from the ProjectPayments sheet
    * @param {Array} expenses - Money paid out, from the ProjectExpenses sheet
    * @param {Array} floors - Building floors data
    */
   function renderProjects(projects, payments, expenses, floors) {
-    if (!projects || projects.length === 0) return;
+    const open = (projects || []).filter(project => project.status === 'open');
+    if (open.length === 0) return;
 
     const apts = getAptNumbers(floors);
     const list = document.getElementById('projectsList');
     list.innerHTML = '';
-
-    projects
-      .filter(project => project.status === 'open')
-      .forEach(project => list.appendChild(createProjectCard(Projects.summarize(project, payments, apts, expenses))));
-
-    const done = projects.filter(project => project.status === 'done');
-    if (done.length > 0) {
-      const doneList = document.getElementById('completedProjectsList');
-      doneList.innerHTML = '';
-      done.forEach(project => {
-        const link = el('a', 'completed-projects__item', project.name);
-        link.setAttribute('dir', 'auto');
-        link.href = projectUrl(project.id);
-        doneList.appendChild(link);
-      });
-      document.getElementById('completedProjects').classList.remove('hidden');
-    }
-
+    open.forEach(project => list.appendChild(createProjectCard(Projects.summarize(project, payments, apts, expenses))));
     document.getElementById('projectsSection').classList.remove('hidden');
+  }
+
+  /**
+   * Render finished projects at the bottom of the page, one line each
+   * @param {Array} projects - Projects from the Projects sheet
+   */
+  function renderPastProjects(projects) {
+    const done = (projects || []).filter(project => project.status === 'done');
+    if (done.length === 0) return;
+
+    const list = document.getElementById('pastProjectsList');
+    list.innerHTML = '';
+    done.forEach(project => {
+      const link = el('a', 'past-projects__link');
+      link.href = projectUrl(project.id);
+      const name = el('span', 'past-projects__name', project.name);
+      name.setAttribute('dir', 'auto');
+      link.appendChild(name);
+      const due = Projects.parseDate(project.dueDate);
+      if (due) link.appendChild(el('span', 'past-projects__year', due.getFullYear()));
+
+      const item = el('li');
+      item.appendChild(link);
+      list.appendChild(item);
+    });
+    document.getElementById('pastProjects').classList.remove('hidden');
   }
 
   /**
@@ -251,217 +283,204 @@ const App = (function() {
   }
 
   /**
-   * Render building layout with payment status
-   * @param {Array} floors - Building floors data (apartment numbers per floor)
-   * @param {Object} paymentsData - Payments data
-   * @param {Object} residentsData - Residents info map
+   * Draw the building; picking an apartment shows its data underneath
+   * @param {Array} floors - Building floors data
+   * @param {Array} apartments - From getApartments()
    */
-  function renderBuilding(floors, paymentsData, residentsData) {
-    const loading = document.getElementById('buildingLoading');
-    const grid = document.getElementById('buildingGrid');
+  function renderBuilding(floors, apartments) {
+    const byNumber = new Map(apartments.map(apt => [apt.number, apt]));
 
-    loading.classList.add('hidden');
-    grid.classList.remove('hidden');
-    document.getElementById('buildingLegend').classList.remove('hidden');
-    document.getElementById('buildingYear').textContent = `· ${new Date().getFullYear()}`;
+    const panel = document.getElementById('apartmentPanel');
+    const view = BuildingView.render(
+      document.getElementById('buildingScene'),
+      floors,
+      number => {
+        const apt = byNumber.get(number);
+        const debt = apt.debt.owed > 0 ? debtText(apt.debt.owed) : I18n.t('noDebt');
+        return {
+          label: [`${I18n.t('apartment')} ${number}`, apt.name, debt].join(', '),
+          paid: apt.paidThisMonth,
+          owes: apt.debt.owed > 0
+        };
+      },
+      number => {
+        if (number === null) renderPanelHint(panel);
+        else renderPanel(panel, byNumber.get(number), () => view.clear());
+      },
+      document.querySelector('.lock-code-card__code').textContent.trim()
+    );
 
-    // Clear existing content
-    grid.innerHTML = '';
-
-    const residents = paymentsData.residents || [];
-
-    // Render each floor (floors are already in top-to-bottom order)
-    floors.forEach((floor) => {
-      const floorEl = createFloorElement(floor, residents, paymentsData, residentsData);
-      grid.appendChild(floorEl);
+    document.getElementById('buildingScene').closest('section').addEventListener('keydown', e => {
+      if (e.key === 'Escape') view.clear();
     });
   }
 
   /**
-   * Create floor DOM element
-   * @param {Object} floor - Floor data { number, apartments: [aptNumbers] }
-   * @param {Array} residents - Residents names array (index 0 = apt 1)
-   * @param {Object} paymentsData - Payments data
-   * @param {Object} residentsData - Residents info map
-   * @returns {HTMLElement} Floor element
+   * Nothing picked: say what to do
+   * @param {HTMLElement} panel - The panel under the building
    */
-  function createFloorElement(floor, residents, paymentsData, residentsData) {
-    const floorEl = document.createElement('div');
-    floorEl.className = 'floor';
-
-    // Floor label
-    const label = document.createElement('div');
-    label.className = 'floor__label';
-    label.textContent = `${I18n.t('floor')} ${floor.number}`;
-    floorEl.appendChild(label);
-
-    // Apartments container
-    const aptsContainer = document.createElement('div');
-    aptsContainer.className = 'floor__apartments';
-
-    if (floor.apartments.length === 1) {
-      aptsContainer.classList.add('floor__apartments--single');
-    }
-
-    // Create apartment cards - apartments is array of apartment numbers
-    floor.apartments.forEach(aptNumber => {
-      // Map apartment number to resident name (apt 1 = residents[0], etc.)
-      const paymentKey = residents[aptNumber - 1] || '';
-      // Get display name from residents data (keyed by apartment number)
-      const residentInfo = residentsData[String(aptNumber)] || {};
-      // Full name: family name + first name (same order as the resident page)
-      const fullName = [residentInfo.familyName, residentInfo.firstName].filter(Boolean).join(' ');
-      const displayName = fullName || paymentKey || `${I18n.t('apartment')} ${aptNumber}`;
-      const apt = {
-        name: paymentKey, // Keep original name for payment lookup
-        displayName: displayName,
-        owner: residentInfo.propertyOwner || '',
-        number: aptNumber
-      };
-      const aptEl = createApartmentElement(apt, paymentsData);
-      aptsContainer.appendChild(aptEl);
-    });
-
-    floorEl.appendChild(aptsContainer);
-    return floorEl;
+  function renderPanelHint(panel) {
+    panel.replaceChildren(el('p', 'apt-panel__hint', I18n.t('pickApartment')));
   }
 
   /**
-   * Create apartment card DOM element
-   * @param {Object} apt - Apartment data
-   * @param {Object} paymentsData - Payments data
-   * @returns {HTMLElement} Apartment element
+   * Show one apartment's data under the building
+   * @param {HTMLElement} panel - The panel under the building
+   * @param {Object} apt - From getApartments()
+   * @param {Function} onClose - Called when the panel is closed
    */
-  function createApartmentElement(apt, paymentsData) {
-    const aptEl = document.createElement('div');
-    aptEl.className = 'apartment';
-    aptEl.setAttribute('role', 'button');
-    aptEl.setAttribute('tabindex', '0');
+  function renderPanel(panel, apt, onClose) {
+    const year = new Date().getFullYear();
+    panel.innerHTML = '';
 
-    // Header with name and number
-    const header = document.createElement('div');
-    header.className = 'apartment__header';
-
-    const nameBlock = document.createElement('div');
-    nameBlock.className = 'apartment__names';
-
-    const name = document.createElement('span');
-    name.className = 'apartment__name';
+    const header = el('div', 'apt-panel__header');
+    const names = el('div', 'apt-panel__names');
+    const name = el('h3', 'apt-panel__name', apt.name);
     name.setAttribute('dir', 'auto');
-    name.textContent = apt.displayName || apt.name;
-    nameBlock.appendChild(name);
+    names.appendChild(name);
+    names.appendChild(el('p', 'apt-panel__place', `${I18n.t('apartment')} ${apt.number}, ${I18n.t('floor')} ${apt.floor}`));
+    if (apt.owner) names.appendChild(el('p', 'apt-panel__place', `${I18n.t('propertyOwner')}: ${apt.owner}`));
+    header.appendChild(names);
+    header.appendChild(createDebtTag(apt.debt.owed));
+    const close = el('button', 'apt-panel__close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', I18n.t('closeApartment'));
+    close.addEventListener('click', onClose);
+    header.appendChild(close);
+    panel.appendChild(header);
 
-    if (apt.owner) {
-      const owner = document.createElement('span');
-      owner.className = 'apartment__owner';
-      owner.setAttribute('dir', 'auto');
-      owner.textContent = `${I18n.t('propertyOwner')}: ${apt.owner}`;
-      nameBlock.appendChild(owner);
+    if (apt.debt.years.length > 0) {
+      const list = el('ul', 'debt-years');
+      apt.debt.years.forEach(entry => list.appendChild(createDebtYear(entry)));
+      panel.appendChild(list);
     }
-
-    // Calculate debt
-    const residentPayments = paymentsData.payments[apt.name] || {};
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    const yearPayments = residentPayments[currentYear] || [];
-
-    // Debt is counted from the next month (e.g., Jan unpaid counts as debt starting Feb).
-    // Months a past resident is responsible for (MoveOuts sheet) aren't this resident's.
-    const moveOuts = appData.moveOuts || [];
-    const previousRanges = Debt.previousRanges(moveOuts, apt.number);
-    const owed = Debt.total(Debt.owedMonths(yearPayments, currentYear, currentMonth,
-      (year, month) => !Debt.isPrevious(previousRanges, year, month)));
-    const previousOwed = Debt.total(Debt.previousResidents(moveOuts, apt.number, residentPayments, new Date()));
-
-    if (previousOwed > 0) {
-      const previous = document.createElement('span');
-      previous.className = 'apartment__previous-debt';
-      previous.textContent = I18n.t('previousResidentDebt').replace('{amount}', formatNumber(previousOwed));
-      nameBlock.appendChild(previous);
-    }
-
-    // Right side with debt and apt number
-    const rightSide = document.createElement('div');
-    rightSide.className = 'apartment__right';
-
-    // Show debt if any (left of apt number)
-    if (owed > 0) {
-      const debtEl = document.createElement('div');
-      debtEl.className = 'apartment__debt';
-      debtEl.textContent = `${I18n.t('debt')}: ${formatNumber(owed)} ₪`;
-      rightSide.appendChild(debtEl);
-    }
-
-    const number = document.createElement('span');
-    number.className = 'apartment__number';
-    number.textContent = `${I18n.t('apartment')} ${apt.number}`;
-    rightSide.appendChild(number);
-
-    header.appendChild(nameBlock);
-    header.appendChild(rightSide);
-    aptEl.appendChild(header);
-
-    // Payment boxes (12 months for current year)
-    const boxesContainer = document.createElement('div');
-    boxesContainer.className = 'payment-boxes';
-
-    for (let i = 0; i < 12; i++) {
-      const box = document.createElement('div');
-      box.className = 'payment-box';
-
-      const payment = yearPayments[i];
-      const isFuture = i > currentMonth;
-
-      // Show green if paid, even for future months
-      // 0 means discount (paid yearly)
-      if (payment && payment.amount > 0) {
-        box.classList.add('payment-box--paid');
-      } else if (payment && payment.amount === 0) {
-        box.classList.add('payment-box--discount');
-      } else if (isFuture) {
-        box.classList.add('payment-box--future');
-      } else if (Debt.isPrevious(previousRanges, currentYear, i)) {
-        box.classList.add('payment-box--previous');
-      } else {
-        box.classList.add('payment-box--unpaid');
-      }
-
-      if (i === currentMonth) {
-        box.classList.add('payment-box--current');
-      }
-
-      box.setAttribute('data-month', I18n.getMonthName(i));
-      boxesContainer.appendChild(box);
-    }
-
-    aptEl.appendChild(boxesContainer);
-
-    // Click handler to navigate to resident detail
-    aptEl.addEventListener('click', () => {
-      navigateToResident(apt.name, apt.number);
+    apt.debt.previousResidents.forEach(resident => {
+      const label = I18n.t('previousResidentOwes').replace('{name}', resident.name);
+      panel.appendChild(el('p', 'apt-panel__previous', `${label}: ${formatNumber(resident.owed)}\u00a0₪`));
     });
 
-    aptEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        navigateToResident(apt.name, apt.number);
-      }
-    });
+    panel.appendChild(el('p', 'apt-panel__year', I18n.t('paymentsYear').replace('{year}', year)));
+    panel.appendChild(createYearStrip(apt, true));
 
-    return aptEl;
+    const link = el('a', 'apt-panel__link', I18n.t('allDetails'));
+    link.href = residentUrl(apt);
+    panel.appendChild(link);
   }
 
   /**
-   * Navigate to resident detail page
-   * @param {string} name - Resident name
-   * @param {number} aptNumber - Apartment number
+   * Render this year's payments, one row per apartment
+   * @param {Array} apartments - From getApartments()
    */
-  function navigateToResident(name, aptNumber) {
-    const params = new URLSearchParams({
-      name: name,
-      apt: aptNumber
+  function renderApartmentList(apartments) {
+    document.getElementById('buildingLoading').classList.add('hidden');
+    document.getElementById('buildingLegend').classList.remove('hidden');
+    document.getElementById('paymentsTitle').textContent = I18n.t('paymentsYear').replace('{year}', new Date().getFullYear());
+
+    const list = document.getElementById('apartmentList');
+    list.innerHTML = '';
+    apartments.forEach(apt => {
+      const row = el('a', 'apt-row');
+      row.href = residentUrl(apt);
+      row.appendChild(el('span', 'apt-row__number', apt.number));
+
+      const names = el('span', 'apt-row__names');
+      const name = el('span', 'apt-row__name', apt.name);
+      name.setAttribute('dir', 'auto');
+      names.appendChild(name);
+      if (apt.owner) names.appendChild(el('span', 'apt-row__note', `${I18n.t('propertyOwner')}: ${apt.owner}`));
+      const previousOwed = Debt.total(apt.debt.previousResidents);
+      if (previousOwed > 0) {
+        names.appendChild(el('span', 'apt-row__note', I18n.t('previousResidentDebt').replace('{amount}', formatNumber(previousOwed))));
+      }
+      row.appendChild(names);
+
+      if (apt.debt.owed > 0) row.appendChild(createDebtTag(apt.debt.owed));
+      row.appendChild(createYearStrip(apt));
+
+      const item = el('li');
+      item.appendChild(row);
+      list.appendChild(item);
     });
-    window.location.href = `resident.html?${params.toString()}`;
+    list.classList.remove('hidden');
+  }
+
+  /**
+   * Debt as text, e.g. "Debt: 300 ₪"
+   * @param {number} owed - Amount in ₪
+   * @returns {string} Text
+   */
+  function debtText(owed) {
+    return `${I18n.t('debt')}: ${formatNumber(owed)} ₪`;
+  }
+
+  /**
+   * Create a debt tag, or a "no debt" tag
+   * @param {number} owed - Amount in ₪
+   * @returns {HTMLElement} Tag
+   */
+  function createDebtTag(owed) {
+    return owed > 0
+      ? el('span', 'debt-tag', debtText(owed))
+      : el('span', 'debt-tag debt-tag--none', I18n.t('noDebt'));
+  }
+
+  /**
+   * Create one line of a debt breakdown: year, unpaid months, amount
+   * @param {Object} entry - From Debt.owedByYear()
+   * @returns {HTMLElement} List item
+   */
+  function createDebtYear(entry) {
+    const item = el('li', 'debt-years__item');
+    item.appendChild(el('span', 'debt-years__year', entry.year));
+    item.appendChild(el('span', 'debt-years__months', entry.months.map(month => I18n.getMonthName(month.month)).join(', ')));
+    item.appendChild(el('span', 'debt-years__amount', `${formatNumber(entry.owed)} ₪`));
+    return item;
+  }
+
+  /**
+   * Create this year's 12 months as a strip of boxes
+   * @param {Object} apt - From getApartments()
+   * @param {boolean} [numbered] - Write the month number under each box
+   * @returns {HTMLElement} Strip
+   */
+  function createYearStrip(apt, numbered) {
+    const now = new Date();
+    const year = now.getFullYear();
+    const strip = el('span', `payment-boxes${numbered ? ' payment-boxes--numbered' : ''}`);
+
+    for (let month = 0; month < 12; month++) {
+      const payment = (apt.payments[year] || [])[month];
+      const isFuture = month > now.getMonth();
+      let status = 'unpaid';
+      // Paid shows even for future months; 0 means discount (paid yearly)
+      if (payment && payment.amount > 0) status = 'paid';
+      else if (payment && payment.amount === 0) status = 'discount';
+      else if (isFuture) status = 'future';
+      else if (Debt.isPrevious(apt.debt.previousRanges, year, month)) status = 'previous';
+
+      const box = el('span', `payment-box payment-box--${status}`);
+      if (month === now.getMonth()) box.classList.add('payment-box--current');
+      box.dataset.month = I18n.getMonthName(month);
+
+      if (numbered) {
+        const cell = el('span', 'payment-boxes__cell');
+        cell.appendChild(box);
+        cell.appendChild(el('span', 'payment-boxes__number', month + 1));
+        strip.appendChild(cell);
+      } else {
+        strip.appendChild(box);
+      }
+    }
+    return strip;
+  }
+
+  /**
+   * Build the link to an apartment's page
+   * @param {Object} apt - From getApartments()
+   * @returns {string} URL
+   */
+  function residentUrl(apt) {
+    return `resident.html?${new URLSearchParams({ name: apt.key, apt: apt.number }).toString()}`;
   }
 
   /**

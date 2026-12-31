@@ -1,29 +1,105 @@
 /* Manzel - Building Management Website
-   Apple-inspired minimalistic design
    Mobile-first, RTL-ready styles */
 
+/* Rubik covers Hebrew, Latin, Arabic and Cyrillic, so all five languages share one voice.
+   Self-hosted (SIL Open Font License, see assets/fonts/OFL.txt). */
+@font-face {
+  font-family: 'Rubik';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/rubik-hebrew.woff2') format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+
+@font-face {
+  font-family: 'Rubik';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/rubik-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-200B, U+2011-206F, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+@font-face {
+  font-family: 'Rubik';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/rubik-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Rubik';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/rubik-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC;
+}
+
 :root {
-  /* Colors - Apple-inspired neutral palette */
-  --color-primary: #007AFF;
-  --color-primary-hover: #0056CC;
-  --color-success: #34C759;
-  --color-warning: #FF9500;
-  --color-error: #FF3B30;
-  --color-gray-50: #F9FAFB;
-  --color-gray-100: #F2F2F7;
-  --color-gray-200: #E5E5EA;
-  --color-gray-300: #D1D1D6;
-  --color-gray-400: #C7C7CC;
-  --color-gray-500: #AEAEB2;
-  --color-gray-600: #8E8E93;
-  --color-gray-700: #636366;
-  --color-gray-800: #48484A;
-  --color-gray-900: #1C1C1E;
-  --color-text: #1C1C1E;
-  --color-text-secondary: #8E8E93;
+  /* Colors - taken from the building permit drawing: blue openings, red limits,
+     green level marks, plus the yellow of a lit window. Daylight here, dusk in dark mode. */
+  --color-primary: #1B5FAA;
+  --color-primary-hover: #154B87;
+  --color-on-accent: #FFFFFF;
+  --color-success: #1C7C54;
+  --color-warning: #B06A00;
+  --color-error: #B93222;
+  --color-gray-50: #F4F8FA;
+  --color-gray-100: #EAF0F3;
+  --color-gray-200: #D6E0E6;
+  --color-gray-300: #BFCDD5;
+  --color-gray-400: #A3B4BE;
+  --color-gray-500: #82959F;
+  --color-gray-600: #566873;
+  --color-gray-700: #40525D;
+  --color-gray-800: #2B3C46;
+  --color-gray-900: #16242D;
+  --color-text: #16242D;
+  --color-text-secondary: #566873;
   --color-background: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-surface-secondary: #F2F2F7;
+  --color-surface-secondary: #E6EEF2;
+
+  /* Building facade by day */
+  --facade-night: 0;
+  --facade-sky: #7FB6DE;
+  --facade-sky-middle: #B7D7EA;
+  --facade-sky-low: #EAF1EE;
+  --facade-hill: #A9C3C6;
+  --facade-wall: #F6F1E6;
+  --facade-wall-low: #E6DECF;
+  --facade-tower: #FFFDF7;
+  --facade-tower-side: #EFE8DA;
+  --facade-neighbour: #DCD8CD;
+  --facade-neighbour-low: #CBC7BC;
+  --facade-slab: #FFFFFF;
+  --facade-frame: #FBFCFC;
+  --facade-glass: #8FB4C9;
+  --facade-glass-low: #48687C;
+  --facade-shutter: #E9E5DB;
+  --facade-rail: #3E4C55;
+  --facade-grass: #8DAA6B;
+  --facade-grass-low: #5F8250;
+  --facade-stone: #CDBFA5;
+  --facade-stone-gap: #B5A68B;
+  --facade-path: #D9D2C3;
+  --facade-road: #6A7176;
+  --facade-tree-1: #4C7A49;
+  --facade-tree-2: #386039;
+  --facade-tree-3: #6C9A5B;
+  --facade-trunk: #6B543F;
+  --facade-tank: #F4F6F7;
+  --facade-panel: #27405E;
+  --facade-machine: #D3D8DA;
+  --facade-door: #3A4650;
+  --facade-door-steps: #8D979C;
+  --facade-shadow: #2B2A3A;
+  --facade-shadow-strength: 0.26;
+  --facade-sign: #FFFFFF;
+  --facade-sign-text: #1C4D86;
+  --facade-house-number: #5B6167;
+  --facade-debt: #C5281C;
+  --facade-window-lit: #FFC83D;
 
   /* Spacing - generous whitespace */
   --spacing-xs: 4px;
@@ -33,20 +109,20 @@
   --spacing-xl: 32px;
   --spacing-2xl: 48px;
 
-  /* Border radius - Apple uses larger radii */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  /* Border radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
 
-  /* Shadows - very subtle, Apple-style */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.08);
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  /* Shadows - only for things that float (menus, tooltips) */
+  --shadow-sm: none;
+  --shadow-md: 0 2px 8px rgba(22, 36, 45, 0.12);
+  --shadow-lg: 0 6px 20px rgba(22, 36, 45, 0.18);
+  --shadow-card: none;
 
   /* Font */
-  --font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-family: 'Rubik', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
   /* Transitions */
   --transition-fast: 0.15s ease;
@@ -56,63 +132,143 @@
 /* Dark Mode - follows system preference (when no manual override) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-primary: #0A84FF;
-    --color-primary-hover: #409CFF;
-    --color-success: #30D158;
-    --color-warning: #FF9F0A;
-    --color-error: #FF453A;
-    --color-gray-50: #1C1C1E;
-    --color-gray-100: #2C2C2E;
-    --color-gray-200: #3A3A3C;
-    --color-gray-300: #48484A;
-    --color-gray-400: #636366;
-    --color-gray-500: #8E8E93;
-    --color-gray-600: #AEAEB2;
-    --color-gray-700: #C7C7CC;
-    --color-gray-800: #D1D1D6;
-    --color-gray-900: #F2F2F7;
-    --color-text: #F2F2F7;
-    --color-text-secondary: #8E8E93;
-    --color-background: #000000;
-    --color-surface: #1C1C1E;
-    --color-surface-secondary: #000000;
+    --color-primary: #7DB8F5;
+    --color-primary-hover: #A3CDF8;
+    --color-on-accent: #0A151C;
+    --color-success: #5CC795;
+    --color-warning: #EDB04A;
+    --color-error: #FF8A78;
+    --color-gray-50: #1C2D37;
+    --color-gray-100: #22353F;
+    --color-gray-200: #2B404B;
+    --color-gray-300: #3A515D;
+    --color-gray-400: #526A77;
+    --color-gray-500: #728995;
+    --color-gray-600: #98ACB7;
+    --color-gray-700: #B7C7D0;
+    --color-gray-800: #D0DCE2;
+    --color-gray-900: #E6EEF2;
+    --color-text: #E6EEF2;
+    --color-text-secondary: #98ACB7;
+    --color-background: #0D1820;
+    --color-surface: #16252F;
+    --color-surface-secondary: #0D1820;
 
-    /* Shadows - adjusted for dark mode */
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    /* Building facade at night */
+    --facade-night: 1;
+    --facade-sky: #0A1730;
+    --facade-sky-middle: #1D3557;
+    --facade-sky-low: #3B4F73;
+    --facade-hill: #1B2C49;
+    --facade-wall: #5C6779;
+    --facade-wall-low: #48536A;
+    --facade-tower: #6B778C;
+    --facade-tower-side: #566279;
+    --facade-neighbour: #3E4A60;
+    --facade-neighbour-low: #333E53;
+    --facade-slab: #77839A;
+    --facade-frame: #8F9BAF;
+    --facade-glass: #1B283D;
+    --facade-glass-low: #101A2B;
+    --facade-shutter: #667287;
+    --facade-rail: #1A2436;
+    --facade-grass: #24402F;
+    --facade-grass-low: #13251D;
+    --facade-stone: #4A5160;
+    --facade-stone-gap: #3C4351;
+    --facade-path: #566072;
+    --facade-road: #1C222D;
+    --facade-tree-1: #1E3B2C;
+    --facade-tree-2: #152C22;
+    --facade-tree-3: #2A4D39;
+    --facade-trunk: #2C2A2A;
+    --facade-tank: #A9B4C6;
+    --facade-panel: #2E4468;
+    --facade-machine: #7C889D;
+    --facade-door: #F2B45A;
+    --facade-door-steps: #FFE0A0;
+    --facade-shadow: #050B18;
+    --facade-shadow-strength: 0.5;
+    --facade-sign: #E8EEF6;
+    --facade-sign-text: #17324F;
+    --facade-house-number: #DDE6F2;
+    --facade-debt: #C5281C;
+    --facade-window-lit: #FFC83D;
+
+    /* Shadows - only for things that float (menus, tooltips) */
     --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
-    --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.5);
-    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.5);
   }
 }
 
 /* Dark Mode - manual override */
 :root[data-theme="dark"] {
-  --color-primary: #0A84FF;
-  --color-primary-hover: #409CFF;
-  --color-success: #30D158;
-  --color-warning: #FF9F0A;
-  --color-error: #FF453A;
-  --color-gray-50: #1C1C1E;
-  --color-gray-100: #2C2C2E;
-  --color-gray-200: #3A3A3C;
-  --color-gray-300: #48484A;
-  --color-gray-400: #636366;
-  --color-gray-500: #8E8E93;
-  --color-gray-600: #AEAEB2;
-  --color-gray-700: #C7C7CC;
-  --color-gray-800: #D1D1D6;
-  --color-gray-900: #F2F2F7;
-  --color-text: #F2F2F7;
-  --color-text-secondary: #8E8E93;
-  --color-background: #000000;
-  --color-surface: #1C1C1E;
-  --color-surface-secondary: #000000;
+  --color-primary: #7DB8F5;
+  --color-primary-hover: #A3CDF8;
+  --color-on-accent: #0A151C;
+  --color-success: #5CC795;
+  --color-warning: #EDB04A;
+  --color-error: #FF8A78;
+  --color-gray-50: #1C2D37;
+  --color-gray-100: #22353F;
+  --color-gray-200: #2B404B;
+  --color-gray-300: #3A515D;
+  --color-gray-400: #526A77;
+  --color-gray-500: #728995;
+  --color-gray-600: #98ACB7;
+  --color-gray-700: #B7C7D0;
+  --color-gray-800: #D0DCE2;
+  --color-gray-900: #E6EEF2;
+  --color-text: #E6EEF2;
+  --color-text-secondary: #98ACB7;
+  --color-background: #0D1820;
+  --color-surface: #16252F;
+  --color-surface-secondary: #0D1820;
 
-  /* Shadows - adjusted for dark mode */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  /* Building facade at night */
+  --facade-night: 1;
+  --facade-sky: #0A1730;
+  --facade-sky-middle: #1D3557;
+  --facade-sky-low: #3B4F73;
+  --facade-hill: #1B2C49;
+  --facade-wall: #5C6779;
+  --facade-wall-low: #48536A;
+  --facade-tower: #6B778C;
+  --facade-tower-side: #566279;
+  --facade-neighbour: #3E4A60;
+  --facade-neighbour-low: #333E53;
+  --facade-slab: #77839A;
+  --facade-frame: #8F9BAF;
+  --facade-glass: #1B283D;
+  --facade-glass-low: #101A2B;
+  --facade-shutter: #667287;
+  --facade-rail: #1A2436;
+  --facade-grass: #24402F;
+  --facade-grass-low: #13251D;
+  --facade-stone: #4A5160;
+  --facade-stone-gap: #3C4351;
+  --facade-path: #566072;
+  --facade-road: #1C222D;
+  --facade-tree-1: #1E3B2C;
+  --facade-tree-2: #152C22;
+  --facade-tree-3: #2A4D39;
+  --facade-trunk: #2C2A2A;
+  --facade-tank: #A9B4C6;
+  --facade-panel: #2E4468;
+  --facade-machine: #7C889D;
+  --facade-door: #F2B45A;
+  --facade-door-steps: #FFE0A0;
+  --facade-shadow: #050B18;
+  --facade-shadow-strength: 0.5;
+  --facade-sign: #E8EEF6;
+  --facade-sign-text: #17324F;
+  --facade-house-number: #DDE6F2;
+  --facade-debt: #C5281C;
+  --facade-window-lit: #FFC83D;
+
+  /* Shadows - only for things that float (menus, tooltips) */
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.5);
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.5);
 }
 
 /* Reset */
@@ -175,22 +331,11 @@ body {
   margin-bottom: var(--spacing-lg);
 }
 
-.header-row::before {
-  content: '';
-  width: 40px;
-}
-
-.header-row:has(.back-btn)::before {
-  display: none;
-}
-
 /* Building Address */
 .building-address {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  letter-spacing: -0.01em;
-  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 /* Header - simplified, no sticky gradient */
@@ -205,7 +350,6 @@ body {
 .header h1 {
   font-size: 1.75rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
   margin-bottom: var(--spacing-xs);
 }
 
@@ -214,47 +358,41 @@ body {
   color: var(--color-text-secondary);
 }
 
-/* Total Fund Card - clean, prominent */
+/* Total Fund */
 .total-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--spacing-md);
   background: var(--color-surface);
   border-radius: var(--radius-xl);
-  padding: var(--spacing-xl);
-  margin: var(--spacing-lg) 0;
-  text-align: center;
-  box-shadow: var(--shadow-card);
-  border: 1px solid var(--color-gray-200);
+  padding: var(--spacing-md) var(--spacing-lg);
+  margin: var(--spacing-md) 0 var(--spacing-xl);
 }
 
 .total-card__label {
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: 0.875rem;
   color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: var(--spacing-sm);
 }
 
 .total-card__amount {
-  font-size: 3rem;
+  font-size: 1.75rem;
   font-weight: 600;
-  color: var(--color-text);
-  letter-spacing: -0.03em;
+  line-height: 1.25;
 }
 
 .total-card__currency {
-  font-size: 1.5rem;
+  font-size: 1.125rem;
   font-weight: 400;
-  margin-inline-start: var(--spacing-xs);
   color: var(--color-text-secondary);
 }
 
 /* Pay Button */
 .pay-btn {
   display: inline-block;
-  margin-top: var(--spacing-lg);
   padding: var(--spacing-sm) var(--spacing-xl);
   background: var(--color-primary);
-  color: white;
+  color: var(--color-on-accent);
   text-decoration: none;
   border-radius: var(--radius-md);
   font-weight: 600;
@@ -273,146 +411,326 @@ body {
 
 /* Building Section */
 .building-section {
-  margin: var(--spacing-xl) 0;
+  margin-bottom: var(--spacing-md);
 }
 
 .section-title {
-  font-size: 0.8125rem;
+  font-size: 1.125rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-text-secondary);
+  line-height: 1.3;
   margin-bottom: var(--spacing-md);
-  padding-inline-start: var(--spacing-xs);
 }
 
-/* Building Grid */
-.building {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-lg);
+/* The side view runs edge to edge on phones */
+.scene {
+  height: 360px;
+  margin-inline: calc(var(--spacing-md) * -1);
+  background: var(--facade-sky);
+  overflow: hidden;
 }
 
-.floor {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-.floor__label {
-  font-size: 0.6875rem;
-  color: var(--color-text-secondary);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding-inline-start: var(--spacing-xs);
-}
-
-.floor__apartments {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-sm);
-}
-
-.floor__apartments--single {
-  grid-template-columns: 1fr;
-  max-width: 50%;
-}
-
-/* Apartment Card - clean white cards */
-.apartment {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-md) var(--spacing-lg);
-  box-shadow: var(--shadow-card);
-  border: 1px solid var(--color-gray-200);
-  cursor: pointer;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.apartment:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-}
-
-.apartment:active {
-  transform: translateY(0);
-  box-shadow: var(--shadow-sm);
-}
-
-.apartment__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--spacing-sm);
-}
-
-.apartment__name {
-  font-weight: 600;
-  font-size: 0.9375rem;
-  letter-spacing: -0.01em;
-}
-
-.apartment__number {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-text-secondary);
-  background: var(--color-surface-secondary);
-  padding: 3px 10px;
-  border-radius: var(--radius-sm);
-}
-
-.apartment__right {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.apartment__debt {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-error);
-  background: var(--color-surface-secondary);
-  padding: 3px 10px;
-  border-radius: var(--radius-sm);
-}
-
-/* Payment Boxes - softer colors */
-.payment-boxes {
-  display: grid;
-  grid-template-columns: repeat(12, 10px);
-  gap: 3px;
-}
-
-.payment-box {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-}
-
-@media (max-width: 600px) {
-  .payment-boxes {
-    grid-template-columns: repeat(6, 10px);
+@media (min-width: 768px) {
+  .scene {
+    height: 430px;
+    margin-inline: 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   }
 }
 
-.payment-box--paid {
-  background-color: var(--color-success);
-  opacity: 0.85;
+.facade {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The building doesn't mirror in Hebrew and Arabic */
+  direction: ltr;
 }
 
-.payment-box--discount {
-  background-color: var(--color-warning);
-  opacity: 0.85;
+/* Clicks on the scenery reach the picture itself, which unpicks the apartment */
+.facade__scenery { pointer-events: none; }
+
+.facade__sign { fill: var(--facade-sign); }
+.facade__sign-edge { fill: none; stroke: var(--facade-sign-text); stroke-width: 1; opacity: 0.75; }
+.facade__number { fill: var(--facade-sign-text); font-size: 14.5px; font-weight: 700; }
+.facade__sign--debt { fill: var(--facade-debt); }
+.facade__sign--debt ~ .facade__sign-edge { stroke: #FFFFFF; }
+.facade__sign--debt ~ .facade__number { fill: #FFFFFF; }
+.facade__house-number { fill: var(--facade-house-number); font-size: 11px; font-weight: 600; }
+.facade__street { fill: #FFFFFF; font-size: 13px; font-weight: 600; }
+
+.facade__light {
+  animation: light-up 0.5s ease backwards;
+  animation-delay: calc(var(--order) * 80ms);
 }
 
-.payment-box--unpaid {
-  background-color: var(--color-gray-400);
+.facade__apartment,
+.facade__basement { cursor: pointer; outline: none; }
+.facade__area { fill: transparent; stroke: transparent; stroke-width: 4; }
+.facade__apartment:hover .facade__area,
+.facade__basement:hover .facade__area { fill: color-mix(in srgb, var(--color-primary) 12%, transparent); }
+.facade__apartment:focus-visible,
+.facade__basement:focus-visible { box-shadow: none; }
+/* Keyboard focus is dashed, so it never looks like a picked apartment */
+.facade__apartment:focus-visible .facade__area,
+.facade__basement:focus-visible .facade__area {
+  stroke: var(--color-primary);
+  stroke-dasharray: 8 5;
+}
+.facade__apartment[aria-pressed="true"] .facade__area {
+  fill: color-mix(in srgb, var(--color-primary) 7%, transparent);
+  stroke: var(--color-primary);
+  stroke-dasharray: none;
 }
 
-.payment-box--future {
-  background-color: var(--color-gray-200);
+/* The door code, across the whole picture (basement button) */
+.facade__code { cursor: pointer; animation: light-up 0.25s ease; }
+.facade__code-shade { fill: #0A1730; opacity: 0.8; }
+.facade__code-label { fill: #FFFFFF; font-size: 24px; font-weight: 500; }
+.facade__code-digit { fill: #FFC83D; font-size: 150px; font-weight: 700; }
+
+@keyframes light-up {
+  from { opacity: 0; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .facade__light,
+  .facade__code { animation: none; }
+}
+
+.scene-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-lg);
+  padding: var(--spacing-sm) 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.scene-legend__item::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  margin-inline-end: 6px;
+  vertical-align: -1px;
+}
+
+.scene-legend__item--lit::before { background: var(--facade-window-lit); border: 1px solid var(--color-gray-400); }
+.scene-legend__item--owes::before { background: var(--facade-debt); }
+
+/* The apartment picked in the building */
+.apt-panel {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-md) var(--spacing-lg);
+}
+
+.apt-panel__hint {
+  color: var(--color-text-secondary);
+}
+
+.apt-panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+}
+
+.apt-panel__names {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 44px tap target, pulled into the corner so the × lines up with the debt tag */
+.apt-panel__close {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin: -9px -14px -9px;
+  margin-inline-start: -8px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.apt-panel__close:hover {
+  color: var(--color-text);
+}
+
+.apt-panel__name {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* dir="auto" picks the letters' direction; keep the name on the page's starting side */
+[dir="rtl"] .apt-panel__name,
+[dir="rtl"] .apt-row__name { text-align: right; }
+[dir="ltr"] .apt-panel__name,
+[dir="ltr"] .apt-row__name { text-align: left; }
+
+.apt-panel__place,
+.apt-panel__previous {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.apt-panel__previous {
+  margin-top: var(--spacing-sm);
+}
+
+.apt-panel__year {
+  margin-top: var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.apt-panel__link {
+  display: inline-block;
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-xs) 0;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.debt-tag {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
+}
+
+.debt-tag--none {
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+}
+
+/* Debt split by year */
+.debt-years {
+  list-style: none;
+  margin-top: var(--spacing-md);
+  text-align: start;
+}
+
+.debt-years__item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xs) 0;
+  font-size: 0.875rem;
+}
+
+.debt-years__year,
+.debt-years__amount {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* This year's payments, one row per apartment */
+.payments-section {
+  margin: var(--spacing-xl) 0;
+}
+
+.apt-list {
+  list-style: none;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+}
+
+.apt-list > li + li {
+  border-top: 1px solid var(--color-gray-100);
+}
+
+.apt-row {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr auto;
+  align-items: center;
+  gap: var(--spacing-sm) var(--spacing-md);
+  padding: var(--spacing-md);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--transition-fast);
+}
+
+.apt-row:hover {
+  background: var(--color-gray-50);
+}
+
+.apt-row__number {
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.apt-row__names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.apt-row__name {
+  font-weight: 500;
+}
+
+.apt-row__note {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+.apt-row .payment-boxes {
+  grid-column: 2 / -1;
+}
+
+@media (min-width: 768px) {
+  .apt-row {
+    grid-template-columns: 1.75rem 1fr auto 260px;
+  }
+
+  .apt-row .payment-boxes {
+    grid-column: 4;
+  }
+}
+
+/* Twelve months in a row */
+.payment-boxes {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+}
+
+.payment-box {
+  display: block;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.payment-boxes--numbered .payment-box {
+  height: 20px;
+}
+
+.payment-boxes__number {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.payment-box--paid { background-color: var(--color-success); }
+.payment-box--discount { background-color: var(--facade-window-lit); }
+.payment-box--unpaid { background-color: var(--color-gray-400); }
+.payment-box--future { background-color: var(--color-gray-200); }
 
 /* Payment box tooltip */
 .payment-box {
@@ -426,8 +744,8 @@ body {
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
-  background: #1C1C1E;
-  color: #F2F2F7;
+  background: #16242D;
+  color: #E6EEF2;
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   font-size: 0.6875rem;
@@ -616,7 +934,7 @@ body {
 
 .pagination__btn--active {
   background: var(--color-primary);
-  color: white;
+  color: var(--color-on-accent);
 }
 
 .pagination__btn--active:hover:not(:disabled) {
@@ -706,7 +1024,7 @@ body {
 
 .lang-switcher__menu li[aria-selected="true"] {
   background: var(--color-primary);
-  color: white;
+  color: var(--color-on-accent);
 }
 
 /* Resident Detail Page */
@@ -748,7 +1066,6 @@ body {
 .resident-header__name {
   font-size: 1.75rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
   margin-bottom: var(--spacing-xs);
 }
 
@@ -767,7 +1084,7 @@ body {
 .owed-card {
   position: relative;
   background: var(--color-error);
-  color: white;
+  color: var(--color-on-accent);
   border-radius: var(--radius-xl);
   padding: var(--spacing-xl);
   margin-bottom: var(--spacing-lg);
@@ -788,12 +1105,12 @@ body {
 }
 
 .owed-card__action-btn {
-  background: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, currentColor 20%, transparent);
   border: none;
   border-radius: var(--radius-sm);
   padding: var(--spacing-xs);
   cursor: pointer;
-  color: white;
+  color: var(--color-on-accent);
   opacity: 0.7;
   transition: opacity var(--transition-fast), background var(--transition-fast);
   display: flex;
@@ -803,16 +1120,16 @@ body {
 
 .owed-card__action-btn:hover {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.3);
+  background: color-mix(in srgb, currentColor 30%, transparent);
 }
 
 .owed-card__action-btn:active {
-  background: rgba(255, 255, 255, 0.4);
+  background: color-mix(in srgb, currentColor 40%, transparent);
 }
 
 .owed-card__action-btn--success {
   opacity: 1;
-  background: rgba(255, 255, 255, 0.4);
+  background: color-mix(in srgb, currentColor 40%, transparent);
 }
 
 .owed-card--paid {
@@ -833,15 +1150,12 @@ body {
   font-size: 0.8125rem;
   font-weight: 500;
   opacity: 0.9;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   margin-bottom: var(--spacing-sm);
 }
 
 .owed-card__amount {
   font-size: 2.5rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
 }
 
 .owed-card__months {
@@ -866,7 +1180,6 @@ body {
   padding: var(--spacing-md) var(--spacing-lg);
   font-weight: 600;
   font-size: 0.9375rem;
-  letter-spacing: -0.01em;
   position: sticky;
   top: 0;
   border-bottom: 1px solid var(--color-gray-200);
@@ -968,7 +1281,6 @@ body {
 .expense-detail__type {
   font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
   margin-bottom: var(--spacing-xl);
   padding-bottom: var(--spacing-lg);
   border-bottom: 1px solid var(--color-gray-200);
@@ -1096,9 +1408,9 @@ body {
   margin: 0 auto var(--spacing-sm);
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.2) 25%,
-    rgba(255, 255, 255, 0.4) 50%,
-    rgba(255, 255, 255, 0.2) 75%
+    color-mix(in srgb, currentColor 20%, transparent) 25%,
+    color-mix(in srgb, currentColor 40%, transparent) 50%,
+    color-mix(in srgb, currentColor 20%, transparent) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s ease-in-out infinite;
@@ -1110,9 +1422,9 @@ body {
   margin: 0 auto;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.2) 25%,
-    rgba(255, 255, 255, 0.4) 50%,
-    rgba(255, 255, 255, 0.2) 75%
+    color-mix(in srgb, currentColor 20%, transparent) 25%,
+    color-mix(in srgb, currentColor 40%, transparent) 50%,
+    color-mix(in srgb, currentColor 20%, transparent) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s ease-in-out infinite;
@@ -1158,20 +1470,9 @@ body {
 
 /* Main page skeletons */
 .skeleton--total {
-  height: 3rem;
+  height: 2rem;
   width: 45%;
-  margin: var(--spacing-sm) auto;
-}
-
-.skeleton-building {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-sm);
-}
-
-.skeleton--apartment {
-  height: 76px;
-  border-radius: var(--radius-lg);
+  margin: var(--spacing-xs) 0;
 }
 
 .skeleton-list {
@@ -1187,7 +1488,7 @@ body {
 
 /* Error State - subtle */
 .error {
-  background: rgba(255, 59, 48, 0.1);
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
   color: var(--color-error);
   padding: var(--spacing-lg);
   border-radius: var(--radius-lg);
@@ -1217,7 +1518,6 @@ body {
 .payment-card__title {
   font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
   margin-bottom: var(--spacing-lg);
   text-align: center;
 }
@@ -1319,6 +1619,15 @@ body {
   display: none !important;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .text-center {
   text-align: center;
 }
@@ -1326,7 +1635,7 @@ body {
 /* Focus styles for accessibility */
 :focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.3);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 45%, transparent);
   border-radius: var(--radius-sm);
 }
 
@@ -1347,7 +1656,7 @@ body {
     display: none;
   }
 
-  .apartment,
+  .apt-row,
   .total-card,
   .owed-card,
   .payment-history,
@@ -1391,7 +1700,7 @@ body {
   opacity: 1;
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: white;
+  color: var(--color-on-accent);
 }
 
 .admin-toggle--active:hover {
@@ -1413,7 +1722,7 @@ body {
   font-size: 0.75rem;
   font-weight: 600;
   line-height: normal;
-  color: white;
+  color: var(--color-on-accent);
   text-decoration: none;
   transition: background var(--transition-fast);
 }
@@ -1516,7 +1825,7 @@ body {
 
 .theme-toggle__menu li[aria-selected="true"] {
   background: var(--color-primary);
-  color: white;
+  color: var(--color-on-accent);
 }
 
 .theme-toggle__menu li svg {
@@ -1530,12 +1839,6 @@ body {
   background: var(--color-gray-200);
   border-radius: 4px;
   overflow: hidden;
-}
-
-.progress--small {
-  height: 6px;
-  max-width: 220px;
-  margin: 0 auto;
 }
 
 .progress__fill {
@@ -1552,13 +1855,13 @@ body {
 
 /* Paid-this-month line on the fund card */
 .month-progress {
-  margin-top: var(--spacing-sm);
+  grid-column: 1 / -1;
 }
 
 .month-progress__label {
   font-size: 0.8125rem;
   color: var(--color-text-secondary);
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: var(--spacing-xs);
 }
 
 /* Projects */
@@ -1600,7 +1903,6 @@ body {
 .project-card__name {
   font-weight: 600;
   font-size: 1rem;
-  letter-spacing: -0.01em;
 }
 
 .project-card__due {
@@ -1675,8 +1977,8 @@ body {
   bottom: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
-  background: #1C1C1E;
-  color: #F2F2F7;
+  background: #16242D;
+  color: #E6EEF2;
   padding: 6px 10px;
   border-radius: var(--radius-sm);
   font-size: 0.6875rem;
@@ -1700,7 +2002,7 @@ body {
 
 .apt-dot--paid {
   background: var(--color-success);
-  color: white;
+  color: var(--color-on-accent);
 }
 
 .apt-dot--partial {
@@ -1715,34 +2017,32 @@ body {
   border: 1px solid var(--color-gray-200);
 }
 
-.completed-projects {
-  margin-top: var(--spacing-md);
+/* Finished projects, one line each at the bottom of the page */
+.past-projects {
+  margin: var(--spacing-xl) 0;
 }
 
-.completed-projects__title {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  margin-bottom: var(--spacing-xs);
-  padding-inline-start: var(--spacing-xs);
+.past-projects__list {
+  list-style: none;
 }
 
-.completed-projects__item {
-  display: block;
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  border: 1px solid var(--color-gray-200);
-  color: var(--color-text-secondary);
+.past-projects__link {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) 0;
+  font-size: 0.9375rem;
+  color: var(--color-text);
   text-decoration: none;
-  font-size: 0.875rem;
-  margin-bottom: var(--spacing-xs);
 }
 
-.completed-projects__item::before {
-  content: '✓';
-  color: var(--color-success);
-  margin-inline-end: var(--spacing-sm);
+.past-projects__name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.past-projects__year {
+  color: var(--color-text-secondary);
 }
 
 /* Building legend */
@@ -1766,8 +2066,8 @@ body {
   vertical-align: -1px;
 }
 
-.legend__item--paid::before { background: var(--color-success); opacity: 0.85; }
-.legend__item--discount::before { background: var(--color-warning); opacity: 0.85; }
+.legend__item--paid::before { background: var(--color-success); }
+.legend__item--discount::before { background: var(--facade-window-lit); }
 .legend__item--unpaid::before { background: var(--color-gray-400); }
 .legend__item--future::before { background: var(--color-gray-200); }
 
@@ -1777,25 +2077,15 @@ body {
   outline-offset: 1px;
 }
 
-/* Keep apartment badges on one line on narrow screens */
-.apartment__header {
-  flex-wrap: wrap;
-  gap: var(--spacing-xs);
-}
-
-.apartment__number,
-.apartment__debt {
+/* Apartment number tag (project page) */
+.apartment__number {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-secondary);
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
-}
-
-@media (max-width: 480px) {
-  .apartment {
-    padding: var(--spacing-md);
-  }
-
-  .apartment__right {
-    flex-wrap: wrap;
-  }
 }
 
 /* Project page */
@@ -1819,7 +2109,6 @@ body {
 .project-hero__name {
   font-size: 1.375rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
 }
 
 .project-hero__due {
@@ -1842,7 +2131,6 @@ body {
   margin: var(--spacing-lg) 0 var(--spacing-sm);
   font-size: 1.75rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
 }
 
 .project-hero__meta {
@@ -1862,7 +2150,12 @@ body {
 
 .project-hero .pay-btn {
   display: block;
+  margin-top: var(--spacing-lg);
   text-align: center;
+}
+
+.project-apartments-section {
+  margin-bottom: var(--spacing-xl);
 }
 
 .project-apartments {
@@ -1955,7 +2248,6 @@ body {
 .admin-title {
   font-size: 1.375rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
   margin-bottom: var(--spacing-md);
 }
 
@@ -2174,7 +2466,7 @@ body {
 .month-chip--selected {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: white;
+  color: var(--color-on-accent);
   font-weight: 600;
 }
 
@@ -2373,18 +2665,6 @@ details[open] > .expense-month__summary .expense-month__title::before {
   cursor: pointer;
 }
 
-/* Apartment card: full name with the property owner underneath */
-.apartment__names {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.apartment__owner {
-  font-size: 0.6875rem;
-  color: var(--color-text-secondary);
-}
-
 /* Project money paid out */
 .project-card__meta--money {
   margin-top: 2px;
@@ -2456,11 +2736,6 @@ details[open] > .expense-month__summary .expense-month__title::before {
 .payment-item__indicator--previous {
   background: var(--color-gray-200);
   border: 1px solid var(--color-gray-400);
-}
-
-.apartment__previous-debt {
-  font-size: 0.6875rem;
-  color: var(--color-text-secondary);
 }
 
 .owed-card--previous {

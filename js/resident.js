@@ -48,10 +48,11 @@ const ResidentPage = (function() {
 
       // Render the page
       renderPropertyOwner(residentData.propertyOwner);
-      renderOwedAmount(residentData.owed, residentData.payments);
-      renderLastYearOwed(residentData.lastYearOwed, residentData.payments);
+      renderOwedAmount(residentData.owed, residentData.owedByYear);
       renderPreviousResidents(residentData.previousResidents);
       renderProjects(residentData.projects);
+      // Open on this year (next year's rows may already be in the sheet)
+      currentYearIndex = Math.max(0, residentData.years.indexOf(new Date().getFullYear()));
       renderPaymentHistory(residentData.payments, residentData.years);
 
       // Set up action buttons for debt message (copy and WhatsApp)
@@ -98,67 +99,47 @@ const ResidentPage = (function() {
   }
 
   /**
-   * Render the amount owed section
-   * @param {number} owed - Amount owed
-   * @param {Object} payments - Payment history { year: [12 months] }
+   * Render the amount owed: the total, then one line per year
+   * @param {number} owed - Amount owed over all years
+   * @param {Array} owedByYear - From Debt.owedByYear(): [{ year, owed, months }]
    */
-  function renderOwedAmount(owed, payments) {
+  function renderOwedAmount(owed, owedByYear) {
     const owedCard = document.getElementById('owedCard');
     const owedAmount = document.getElementById('owedAmount');
     const owedCurrency = owedAmount.nextElementSibling;
-    const owedLabel = owedCard.querySelector('.owed-card__label');
-    const owedAmountContainer = owedCard.querySelector('.owed-card__amount');
 
-    // Hide skeletons
+    // Swap the skeletons for the real content
     owedCard.querySelectorAll('.skeleton').forEach(el => el.classList.add('hidden'));
     owedCard.classList.remove('owed-card--loading');
-
-    // Show real content
-    if (owedLabel) owedLabel.classList.remove('hidden');
-    if (owedAmountContainer) owedAmountContainer.classList.remove('hidden');
+    owedCard.querySelector('.owed-card__label').classList.remove('hidden');
+    owedCard.querySelector('.owed-card__amount').classList.remove('hidden');
 
     if (owed <= 0) {
       owedCard.classList.add('owed-card--paid');
       owedAmount.textContent = I18n.t('noDebt');
-      if (owedCurrency) owedCurrency.style.display = 'none';
-    } else {
-      owedAmount.textContent = formatNumber(owed);
-
-      // Show unpaid months for current year
-      const unpaidMonths = getUnpaidMonthsList(new Date().getFullYear(), new Date().getMonth());
-
-      if (unpaidMonths.length > 0) {
-        const monthsList = document.createElement('p');
-        monthsList.className = 'owed-card__months';
-        monthsList.textContent = unpaidMonths.join(', ');
-        owedCard.appendChild(monthsList);
-      }
+      owedCurrency.classList.add('hidden');
+      return;
     }
-  }
 
-  /**
-   * Render the last year owed section
-   * @param {number} lastYearOwed - Amount owed from last year
-   * @param {Object} payments - Payment history { year: [12 months] }
-   */
-  function renderLastYearOwed(lastYearOwed, payments) {
-    const lastYearCard = document.getElementById('lastYearOwedCard');
-    const lastYearAmount = document.getElementById('lastYearOwedAmount');
-
-    if (lastYearOwed > 0) {
-      lastYearCard.classList.remove('hidden');
-      lastYearAmount.textContent = formatNumber(lastYearOwed);
-
-      // Show unpaid months for last year
-      const unpaidMonths = getUnpaidMonthsList(new Date().getFullYear() - 1, 12);
-
-      if (unpaidMonths.length > 0) {
-        const monthsList = document.createElement('p');
-        monthsList.className = 'owed-card__months';
-        monthsList.textContent = unpaidMonths.join(', ');
-        lastYearCard.appendChild(monthsList);
-      }
-    }
+    owedAmount.textContent = formatNumber(owed);
+    const list = document.createElement('ul');
+    list.className = 'debt-years';
+    owedByYear.forEach(entry => {
+      const item = document.createElement('li');
+      item.className = 'debt-years__item';
+      [
+        ['debt-years__year', entry.year],
+        ['debt-years__months', entry.months.map(month => monthLabel(month)).join(', ')],
+        ['debt-years__amount', `${formatNumber(entry.owed)} ₪`]
+      ].forEach(([className, text]) => {
+        const cell = document.createElement('span');
+        cell.className = className;
+        cell.textContent = text;
+        item.appendChild(cell);
+      });
+      list.appendChild(item);
+    });
+    owedCard.appendChild(list);
   }
 
   /**
@@ -231,7 +212,7 @@ const ResidentPage = (function() {
           const item = document.createElement('li');
           item.textContent = [payment.date, `${formatNumber(payment.amount)} ₪`, I18n.t(methodKeys[payment.method])]
             .filter(Boolean)
-            .join(' · ');
+            .join(', ');
           payments.appendChild(item);
         });
         card.appendChild(payments);
@@ -411,26 +392,11 @@ const ResidentPage = (function() {
   }
 
   /**
-   * Get this resident's unpaid months for a given year (skips months a past resident owes)
-   * @param {number} year - The year
-   * @param {number} monthLimit - Number of months to check (12 for past year, current month for current year)
-   * @returns {Array} List of unpaid month names
-   */
-  function getUnpaidMonthsList(year, monthLimit) {
-    return Debt.owedMonths(residentData.payments[year], year, monthLimit, (y, m) => !isPreviousResidents(y, m))
-      .map(entry => monthLabel(entry));
-  }
-
-  /**
    * Generate the debt message text
    * @returns {string} The formatted debt message
    */
   function generateDebtMessage() {
     if (!residentData) return '';
-
-    const currentYear = new Date().getFullYear();
-    const currentMonth = new Date().getMonth();
-    const lastYear = currentYear - 1;
 
     const lines = [];
 
@@ -440,38 +406,15 @@ const ResidentPage = (function() {
     lines.push(I18n.t('debtMessageIntro'));
     lines.push('');
 
-    // Current year debt (include current month)
-    if (residentData.owed > 0) {
-      const unpaidMonths = getUnpaidMonthsList(currentYear, currentMonth + 1);
-
-      let currentYearLine = I18n.t('debtMessageCurrentYear')
-        .replace('{amount}', formatNumber(residentData.owed))
-        .replace('{year}', currentYear);
-
-      lines.push(currentYearLine);
-
-      if (unpaidMonths.length > 0) {
-        lines.push(I18n.t('debtMessageMonths').replace('{months}', unpaidMonths.join(', ')));
-      }
-    }
-
-    // Last year debt
-    if (residentData.lastYearOwed > 0) {
-      lines.push('');
-      const unpaidMonths = getUnpaidMonthsList(lastYear, 12);
-
-      // Use different message if there's no current year debt
-      const lastYearKey = residentData.owed > 0 ? 'debtMessageLastYear' : 'debtMessageLastYearOnly';
-      let lastYearLine = I18n.t(lastYearKey)
-        .replace('{amount}', formatNumber(residentData.lastYearOwed))
-        .replace('{year}', lastYear);
-
-      lines.push(lastYearLine);
-
-      if (unpaidMonths.length > 0) {
-        lines.push(I18n.t('debtMessageLastYearMonths').replace('{months}', unpaidMonths.join(', ')));
-      }
-    }
+    // One paragraph per year with debt, newest first
+    residentData.owedByYear.forEach((entry, i) => {
+      if (i > 0) lines.push('');
+      lines.push(I18n.t(i === 0 ? 'debtMessageCurrentYear' : 'debtMessagePastYear')
+        .replace('{amount}', formatNumber(entry.owed))
+        .replace('{year}', entry.year));
+      lines.push(I18n.t('debtMessageMonths')
+        .replace('{months}', entry.months.map(month => monthLabel(month)).join(', ')));
+    });
 
     // Project dues
     const owedProjects = getOwedProjects();
@@ -570,7 +513,7 @@ const ResidentPage = (function() {
     const whatsappBtn = document.getElementById('whatsappBtn');
 
     // Hide all buttons if there's no debt
-    if (residentData.owed <= 0 && residentData.lastYearOwed <= 0 && getOwedProjects().length === 0) {
+    if (residentData.owed <= 0 && getOwedProjects().length === 0) {
       return;
     }
 

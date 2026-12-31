@@ -109,6 +109,11 @@ const ProjectPage = (function() {
         .replace('{amount}', formatNumber(project.totalCost));
     }
 
+    // Finished and fully collected: nothing left to pay
+    if (project.status === 'done' && summary.collected >= summary.goal) {
+      document.getElementById('projectPayBtn').classList.add('hidden');
+    }
+
     if (summary.paidOut > 0) {
       const cost = project.totalCost || summary.goal;
       document.getElementById('projectPaidToContractor').textContent = I18n.t('projectPaidToContractor')
@@ -147,7 +152,7 @@ const ProjectPage = (function() {
         link.href = expense.receipt;
         link.target = '_blank';
         link.rel = 'noopener';
-        details.appendChild(document.createTextNode(expense.date ? ' · ' : ''));
+        details.appendChild(document.createTextNode(expense.date ? ', ' : ''));
         details.appendChild(link);
       }
       body.appendChild(details);
@@ -191,7 +196,7 @@ const ProjectPage = (function() {
         const payments = el('ul', 'project-apartment__payments');
         status.payments.forEach(payment => {
           const parts = [payment.date, `${formatNumber(payment.amount)} ₪`, I18n.t(METHOD_KEYS[payment.method])];
-          payments.appendChild(el('li', '', parts.filter(Boolean).join(' · ')));
+          payments.appendChild(el('li', '', parts.filter(Boolean).join(', ')));
         });
         item.appendChild(payments);
       }
